@@ -1,0 +1,95 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ book.title }} Kitob Do'koni</title>
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/6.4.0/mdb.min.css" rel="stylesheet"/>
+  <style>
+    body { background: #f8f9fa; }
+    .hero { padding: 2rem 0; }
+    .genre-btn { white-space: nowrap; margin-bottom: .5rem; }
+    .card .card-img-top { height: 180px; object-fit: cover; }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="#">📚 Kitob Do'koni</a>
+      <button class="navbar-toggler" type="button" data-mdb-toggle="collapse" data-mdb-target="#navbarNav">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link active" href="#">Bosh sahifa</a></li>
+          <li class="nav-item"><a class="nav-link" href="#">Kontakt</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container hero">
+    <div class="row">
+      <div class="col-lg-3 mb-4">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">Janrlar</h5>
+            <div class="d-grid gap-2">
+              {% for genre in genres %}
+               <a href="{% url 'genre_books' genre.id %}"
+   class="btn btn-outline-primary genre-btn">
+  {{ genre.name }} <span class="badge bg-primary ms-2">{{ genre.books.count }}</span>
+</a>
+
+                             {% empty %}
+                <p class="text-muted">Janrlar mavjud emas.</p>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-9">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4 class="mb-0">Barcha kitoblar</h4>
+          <div>
+            <button class="btn btn-primary">Yangi kitob</button>
+            <button class="btn btn-outline-secondary">Filtr</button>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          {% for book in books %}
+            <div class="col-md-6 col-lg-4">
+              <div class="card h-100 shadow-sm">
+                {% if book.cover %}
+                  <img src="{{ book.cover.url }}" class="card-img-top" alt="{{ book.title }}">
+                {% else %}
+                  <img src="https://mdbcdn.b-cdn.net/img/new/standard/nature/184.webp" class="card-img-top" alt="cover">
+                {% endif %}
+                <div class="card-body d-flex flex-column">
+                  <h5 class="card-title">{{ book.title }}</h5>
+                  <p class="text-muted small mb-2">{{ book.author|default:'Noma' }} — <span class="badge bg-light text-dark">{{ book.genre.name }}</span></p>
+                  <p class="card-text mb-4">{{ book.description|truncatewords:18 }}</p>
+                  <div class="mt-auto d-flex justify-content-between align-items-center">
+                    <small class="text-muted">{% if book.published_date %}{{ book.published_date }}{% endif %}</small>
+                 <a href="{% url 'book_detail' book.pk %}" class="btn btn-sm btn-primary">Batafsil</a>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% empty %}
+            <p class="text-muted">Kitoblar mavjud emas.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/6.4.0/mdb.min.js"></script>
+</body>
+</html>
